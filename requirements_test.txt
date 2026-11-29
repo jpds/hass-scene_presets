@@ -1,0 +1,4 @@
+pytest
+pytest-asyncio
+pytest-cov
+homeassistant==2026.5.4
