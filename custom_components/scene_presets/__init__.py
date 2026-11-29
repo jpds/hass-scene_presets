@@ -3,9 +3,11 @@ import homeassistant.helpers.config_validation as cv
 import logging
 from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.helpers import llm
 from .const import *
 
 from .dynamic_scenes import DynamicScene, DynamicSceneManager
+from .llm_api import ScenePresetsAPI
 from .presets import apply_preset
 from .view import async_setup_view, async_remove_view
 from .util import resolve_targets
@@ -167,6 +169,18 @@ async def async_setup_entry(
     await async_setup_view(hass)
 
     async_setup_websocket_api(hass, dynamic_scene_manager)
+
+    api = ScenePresetsAPI(hass, dynamic_scene_manager)
+    hass.data[DOMAIN]["unregister_llm_api"] = llm.async_register_api(hass, api)
+
+    return True
+
+async def async_unload_entry(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> bool:
+    unregister_llm_api = hass.data.get(DOMAIN, {}).pop("unregister_llm_api", None)
+    if unregister_llm_api:
+        unregister_llm_api()
 
     return True
 
